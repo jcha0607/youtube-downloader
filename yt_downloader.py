@@ -1060,6 +1060,18 @@ class YoutubeDownloader(tk.Tk):
 
     def _url_key(self, e):
         self._clear_placeholder()
+        # macOS: 한글 등 영어가 아닌 입력기에서는 Cmd+V/C/X/A가 단축키로 인식되지 않으므로 직접 처리
+        # (영어 입력기에서는 Tk가 이미 처리하므로 keysym이 v/c/x/a로 오면 건드리지 않는다)
+        if IS_MAC and (e.state & 0x8) and e.char and e.keysym.lower() not in ("v", "c", "x", "a"):
+            ch = e.char.lower()
+            action = {"v": "<<Paste>>", "c": "<<Copy>>", "x": "<<Cut>>"}.get(ch)
+            if action:
+                self.url_entry.event_generate(action)
+                return "break"
+            if ch == "a":
+                self.url_entry.select_range(0, "end")
+                self.url_entry.icursor("end")
+                return "break"
 
     def _url_paste(self, e=None):
         self._clear_placeholder()           # 안내 문구 뒤에 붙지 않고 문구를 대체
